@@ -36,6 +36,6 @@ see the movement.
 - **Giving it to someone else:** send them the source and let them run
   `make install`. macOS blocks a built copy from another Mac unless it is signed
   and notarized; see [docs/going-further.md](docs/going-further.md), which also
-  covers settings, network access and Metal.
+  covers settings, live data from APIs and sensors, and Metal.
 
 MIT licence. Use it for whatever you like.

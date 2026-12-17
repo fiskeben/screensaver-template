@@ -81,8 +81,9 @@ Metal (`docs/going-further.md`).
 
 `Saver/SaverView.swift` starts and stops the drawing. Its odd-looking parts work
 around macOS bugs and are explained there. Leave it as it is unless the task is
-about settings, Metal or the lifecycle itself; run `make check` after any change.
+about settings, live data, Metal or the lifecycle itself; run `make check` after
+any change.
 
-Read `docs/going-further.md` before adding a settings sheet, network access or
-Metal, sharing a built copy, or investigating a screensaver that works in
-`make preview` but not once installed.
+Read `docs/going-further.md` before adding a settings sheet, live data (an API, a
+file, a sensor) or Metal, sharing a built copy, or investigating a screensaver
+that works in `make preview` but not once installed.
