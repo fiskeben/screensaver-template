@@ -63,9 +63,11 @@ included; stills rarely catch it popping in.
 `make frames` times the scene at 4K at each `T`, reports the slowest, and allows
 half the time available at `Scene.framesPerSecond`. Include the busiest moment.
 
-Solid fills and paths are cheap. Soft things cost by the pixel they cover: on an
-M2 Pro a full-screen `drawLinearGradient` takes 28 ms, and one image 600 points
-across 11 to 18 ms. Several medium ones add up the same way.
+Drawing costs in two ways. Timings are from an M2 Pro.
+
+**Soft things cost by the pixel they cover.** A full-screen `drawLinearGradient`
+takes 28 ms, and one image 600 points across 11 to 18 ms. Several medium ones add
+up the same way.
 
 - For large vertical gradients use `ctx.fillGradient(in:bottom:top:)`.
 - For lights and halos use `Glow`, and keep them small and few. A 600 point one
@@ -73,8 +75,26 @@ across 11 to 18 ms. Several medium ones add up the same way.
   modes such as `.plusLighter` make images markedly slower.
 - Draw other blurs, shadows and fixed detail once into an image in `init`.
 
+**Shapes cost by their pieces:** every shape, line and curve in a path, whatever
+its size on screen. If the time hardly changes when you halve the drawing size,
+pieces are the cost.
+
+- Each shape costs about 1.5 µs, so thousands of dots or particles take
+  milliseconds. Fill straight-sided ones, such as octagons for dots, and use
+  fewer, larger ones: line tone, a few dozen thin bars, draws haze in a fraction of
+  the time of a dot tone.
+- Fill a few dozen shapes per path, never thousands. One path of thousands of
+  shapes slows Core Graphics to a crawl.
+- Build complex outlines once in `init`, and only fill them in `draw`. Merge
+  overlapping pieces into one outline with `normalized()`: normalize each piece,
+  then the combined path. A stroked outline is expensive to draw, so make it once
+  with `copy(strokingWithWidth:…)` and fill that.
+- Keep detail in proportion to size. A tree of a hundred leaves costs as much far
+  off as close up: simplify it, or leave its outline out once it is small.
+
 When it says `FAIL`, find the cost first: leave out one `draw…` call at a time and
-run `make frames` again. For thousands of moving things or per-pixel effects, use
+run `make frames` again. Lowering `Scene.framesPerSecond` raises the allowance;
+24 is enough for slow movement. For thousands of moving things or per-pixel effects, use
 Metal (`docs/going-further.md`).
 
 ## The rest of the code
